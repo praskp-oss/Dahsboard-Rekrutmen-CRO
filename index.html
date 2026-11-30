@@ -98,9 +98,10 @@
               <span id="dataModeBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                 Snapshot Spreadsheet
               </span>
-              <span id="countdownBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                Auto: 60d
-              </span>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span id="syncLastText" class="text-xs text-slate-600"></span>
+              <span id="countdownBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-slate-50 text-slate-700 border-slate-200"></span>
             </div>
           </div>
         </div>
@@ -135,6 +136,17 @@
 
   <!-- Konten Utama -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Banner Kualitas Data Tanggal -->
+    <div id="dateQualityBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+        <div id="dateQualityText" class="text-sm text-amber-900"></div>
+      </div>
+      <button id="dateQualityBtn" type="button" onclick="toggleDateIssueFilter()" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700 transition cursor-pointer"></button>
+    </div>
 
     <!-- 5 Kartu KPI Utama -->
     <section aria-label="Ringkasan KPI Perekrutan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
@@ -224,7 +236,7 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 mt-4">
-        <div class="sm:col-span-2 lg:col-span-2">
+        <div class="sm:col-span-2 lg:col-span-3">
           <label for="filterSearch" class="block text-xs font-medium text-slate-600 mb-1">Pencarian Teks (Nama, No HP, Alamat, Keterangan)</label>
           <input
             id="filterSearch"
@@ -255,26 +267,22 @@
             <option value="ALL">Semua Source</option>
           </select>
         </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-2 gap-2">
-          <div>
-            <label for="filterStatus" class="block text-xs font-medium text-slate-600 mb-1">Progress</label>
-            <select id="filterStatus" onchange="applyFilters()" class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
-              <option value="ALL">Semua</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="filterResult" class="block text-xs font-medium text-slate-600 mb-1">Hasil</label>
-            <select id="filterResult" onchange="applyFilters()" class="w-full px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
-              <option value="ALL">Semua</option>
-            </select>
-          </div>
-        </div>
       </div>
 
-      <!-- Filter Periode: Tahun & Bulan -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-3">
+      <!-- Baris 2: Progress, Hasil, Tahun, Bulan -->
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 mt-3">
+        <div class="col-span-2">
+          <label for="filterStatus" class="block text-xs font-medium text-slate-600 mb-1">Progress</label>
+          <select id="filterStatus" onchange="applyFilters()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
+            <option value="ALL">Semua Progress</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label for="filterResult" class="block text-xs font-medium text-slate-600 mb-1">Hasil</label>
+          <select id="filterResult" onchange="applyFilters()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
+            <option value="ALL">Semua Hasil</option>
+          </select>
+        </div>
         <div>
           <label for="filterYear" class="block text-xs font-medium text-slate-600 mb-1">Tahun</label>
           <select id="filterYear" onchange="applyFilters()" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
@@ -297,8 +305,10 @@
           <h2 class="text-base font-bold text-slate-900">Perbandingan Kandidat per Cabang</h2>
           <p class="text-xs text-slate-500">Total kandidat, dalam proses, dan lolos / joint CRO di 10 cabang</p>
         </div>
-        <div class="relative flex-1 min-h-[290px] w-full">
-          <canvas id="branchChartCanvas"></canvas>
+        <div class="flex-1 overflow-x-auto">
+          <div class="relative h-[340px] min-w-[780px]">
+            <canvas id="branchChartCanvas"></canvas>
+          </div>
         </div>
       </div>
 
@@ -331,22 +341,22 @@
       <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
           <h2 class="text-base font-bold text-slate-900">Tren Progresif Kandidat</h2>
-          <p id="trendSubtitle" class="text-xs text-slate-500">Akumulasi kandidat dari waktu ke waktu berdasarkan tanggal di logbook</p>
+          <p id="trendSubtitle" class="text-xs text-slate-500">Akumulasi kandidat per bulan berdasarkan tanggal di logbook</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-medium">
             <button id="btnTrendCum" type="button" onclick="setTrendMode('cumulative')" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs cursor-pointer">Kumulatif</button>
-            <button id="btnTrendPeriod" type="button" onclick="setTrendMode('period')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Per Periode</button>
-          </div>
-          <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-medium">
-            <button id="btnTrendDay" type="button" onclick="setTrendGranularity('day')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Harian</button>
-            <button id="btnTrendWeek" type="button" onclick="setTrendGranularity('week')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Mingguan</button>
-            <button id="btnTrendMonth" type="button" onclick="setTrendGranularity('month')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Bulanan</button>
+            <button id="btnTrendPeriod" type="button" onclick="setTrendMode('period')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Per Hari</button>
           </div>
         </div>
       </div>
       <div class="relative h-[320px] w-full">
         <canvas id="trendChartCanvas"></canvas>
+      </div>
+      <div class="mt-5">
+        <h3 id="trendGrowthTitle" class="text-sm font-bold text-slate-900 mb-2">Growth: Bulan Ini vs Bulan Lalu</h3>
+        <div id="trendGrowthCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div id="trendGrowthNote" class="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-3"></div>
       </div>
       <p id="trendNote" class="hidden mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"></p>
     </section>
@@ -786,7 +796,7 @@
     let branchChart = null;
     let distributionChart = null;
     let trendChart = null;
-    let trendGranularity = null; // null = otomatis
+    let onlyDateIssues = false;
     let trendMode = 'cumulative'; // 'cumulative' | 'period'
     let countdownInterval = null;
     let remainingSeconds = Math.floor(DEFAULT_AUTO_REFRESH_MS / 1000);
@@ -798,6 +808,7 @@
       updateModeUI();
       refreshAllViews();
       setupAutoRefreshScheduler(true);
+      setInterval(updateSyncStatus, 10000); // segarkan label "x menit lalu"
       syncFromGoogleSheets(true); // tarik data live saat halaman dibuka
 
       document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -847,6 +858,7 @@
         }
         if (parsed.sourceLabel) appState.sourceLabel = parsed.sourceLabel;
         if (parsed.lastSyncedAt) appState.lastSyncedAt = parsed.lastSyncedAt;
+        if (parsed.lastSyncedTs) appState.lastSyncedTs = parsed.lastSyncedTs;
         if (parsed.distributionType) appState.distributionType = parsed.distributionType;
         if (parsed.syncSettings && typeof parsed.syncSettings === 'object') {
           appState.syncSettings = { ...appState.syncSettings, ...parsed.syncSettings };
@@ -861,6 +873,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           sourceLabel: appState.sourceLabel,
           lastSyncedAt: appState.lastSyncedAt,
+          lastSyncedTs: appState.lastSyncedTs || null,
           distributionType: appState.distributionType,
           syncSettings: appState.syncSettings,
           lastGoodByBranch: appState.lastGoodByBranch,
@@ -871,35 +884,172 @@
       }
     }
 
+    /* ============================================================
+     * HELPER: kualitas tanggal, format nama, persentase, status sinkron
+     * ============================================================ */
+    const pad2 = (n) => String(n).padStart(2, '0');
+
+    // Persentase: selalu 1 angka di belakang koma, mis. 22,5%
+    function fmtPct(x) {
+      if (x === null || x === undefined || Number.isNaN(x)) return '-';
+      return x.toFixed(1).replace('.', ',') + '%';
+    }
+
+    // Nama: huruf kapital di awal tiap kata (ASYERA aprilia -> Asyera Aprilia)
+    function toTitleCase(str) {
+      const t = String(str == null ? '' : str).replace(/\s+/g, ' ').trim();
+      if (!t || t === '-') return t;
+      return t.toLowerCase().replace(/(^|[\s\-\/(.])([a-z\u00e0-\u00ff])/g, (m, pre, ch) => pre + ch.toUpperCase());
+    }
+
+    // Tanggal tampil seragam: DD/MM/YYYY
+    function formatDateDisplay(raw) {
+      const t = String(raw == null ? '' : raw).trim();
+      if (!t || t === '-') return '-';
+      const p = parseDateParts(t);
+      if (!p) return t;
+      return `${pad2(p.d || 1)}/${pad2(p.m)}/${p.y}`;
+    }
+
+    // Deteksi tanggal tidak wajar: kosong / tidak valid / di masa depan
+    function getDateIssue(item) {
+      const raw = String(item && item.tanggal != null ? item.tanggal : '').trim();
+      if (!raw || raw === '-') {
+        return { type: 'missing', label: 'Tanggal kosong', hint: 'Tanggal belum diisi di spreadsheet' };
+      }
+      const p = parseDateParts(raw);
+      const dim = p ? new Date(Date.UTC(p.y, p.m, 0)).getUTCDate() : 0;
+      if (!p || (p.d || 1) > dim || p.y < 2000) {
+        return { type: 'invalid', label: 'Tanggal tidak valid', hint: `Format tanggal tidak dikenali: ${raw}` };
+      }
+      const now = new Date();
+      const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      if (Date.UTC(p.y, p.m - 1, p.d || 1) > todayUTC) {
+        let sy = now.getFullYear();
+        if (Date.UTC(sy, p.m - 1, p.d || 1) > todayUTC) sy -= 1;
+        return { type: 'future', label: 'Tanggal masa depan', hint: `Kemungkinan maksudnya ${pad2(p.d || 1)}/${pad2(p.m)}/${sy} (periksa tahun di spreadsheet)` };
+      }
+      return null;
+    }
+
+    function renderDateQualityBanner() {
+      const el = document.getElementById('dateQualityBanner');
+      if (!el) return;
+      const counts = { future: 0, missing: 0, invalid: 0 };
+      appState.candidates.forEach((c) => {
+        const issue = getDateIssue(c);
+        if (issue) counts[issue.type]++;
+      });
+      const total = counts.future + counts.missing + counts.invalid;
+      if (total === 0) {
+        el.classList.add('hidden');
+        return;
+      }
+      const parts = [];
+      if (counts.future) parts.push(`${counts.future} bertanggal di masa depan`);
+      if (counts.missing) parts.push(`${counts.missing} tanpa tanggal`);
+      if (counts.invalid) parts.push(`${counts.invalid} tanggal tidak valid`);
+      document.getElementById('dateQualityText').innerHTML =
+        `<span class="font-semibold">${total} data perlu diperiksa:</span> ${parts.join(', ')}. ` +
+        'Data ini tetap dihitung di total, tetapi <span class="font-semibold">tidak ikut tren dan growth bulanan</span>. Perbaiki tanggalnya langsung di spreadsheet.';
+      const btn = document.getElementById('dateQualityBtn');
+      btn.textContent = onlyDateIssues ? 'Tampilkan semua data' : 'Tampilkan data bermasalah';
+      el.classList.remove('hidden');
+    }
+
+    function toggleDateIssueFilter() {
+      onlyDateIssues = !onlyDateIssues;
+      applyFilters();
+    }
+
+    function pdfDateCell(d) {
+      const fd = formatDateDisplay(d.tanggal);
+      const issue = getDateIssue(d);
+      return issue ? `${fd}\n${issue.label}` : fd;
+    }
+
+    /* ---------- Status sinkronisasi ---------- */
+    function formatSyncTime(ts) {
+      const d = new Date(ts);
+      const date = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      return `${date}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function relTimeLabel(ts) {
+      const sec = Math.max(0, Math.round((Date.now() - ts) / 1000));
+      if (sec < 10) return 'baru saja';
+      if (sec < 60) return `${sec} detik lalu`;
+      if (sec < 3600) return `${Math.floor(sec / 60)} menit lalu`;
+      if (sec < 86400) return `${Math.floor(sec / 3600)} jam lalu`;
+      return `${Math.floor(sec / 86400)} hari lalu`;
+    }
+
+    function fmtDuration(sec) {
+      if (sec < 90) return `${sec} dtk`;
+      const m = sec / 60;
+      return `${Number.isInteger(m) ? m : m.toFixed(1).replace('.', ',')} menit`;
+    }
+
+    function stampSync() {
+      appState.lastSyncedTs = Date.now();
+      appState.lastSyncedAt = formatSyncTime(appState.lastSyncedTs);
+    }
+
+    function getLastSyncedLabel() {
+      return appState.lastSyncedTs ? formatSyncTime(appState.lastSyncedTs) : 'Belum sinkron (data snapshot)';
+    }
+
     function cloneCandidates(list) {
-      return list.map((item) => ({ ...item }));
+      return list.map((item) => ({ ...item, nama: toTitleCase(item.nama), bro: toTitleCase(item.bro) }));
     }
 
     function updateCountdownLabels() {
-      const headerBadge = document.getElementById('countdownBadge');
-      const intervalMs = appState.syncSettings.autoRefreshMs;
+      updateSyncStatus();
+    }
 
-      if (!intervalMs || intervalMs <= 0) {
-        if (headerBadge) headerBadge.textContent = 'Auto: Off';
-        return;
+    function updateSyncStatus() {
+      const lastEl = document.getElementById('syncLastText');
+      const badge = document.getElementById('countdownBadge');
+      if (!lastEl || !badge) return;
+
+      // --- Teks "terakhir diperbarui" ---
+      const isLive = String(appState.sourceLabel || '').includes('Live');
+      const err = appState.lastSyncError;
+      let html;
+      if (err && (!appState.lastSyncedTs || err.ts > appState.lastSyncedTs)) {
+        const accessHint = /403|login|izin/i.test(err.reason) ? ' Pastikan sheet dibagikan sebagai "Anyone with the link: Viewer".' : '';
+        html = `<span class="font-semibold text-rose-700">Gagal sinkron (${formatSyncTime(err.ts)}):</span> ${escapeHTML(err.reason)}.${escapeHTML(accessHint)} ` +
+          `Menampilkan ${appState.lastSyncedTs ? 'data sinkron terakhir (' + formatSyncTime(appState.lastSyncedTs) + ')' : 'data snapshot'}.`;
+      } else if (appState.lastSyncedTs) {
+        html = `<span class="font-semibold text-slate-800">${isLive ? 'Terakhir diperbarui (last synced)' : 'Terakhir diperbarui'}:</span> ` +
+          `${formatSyncTime(appState.lastSyncedTs)} <span class="text-slate-400">(${relTimeLabel(appState.lastSyncedTs)})</span>`;
+        if (appState.lastSyncWarning) html += ` <span class="text-amber-700 font-semibold">- ${escapeHTML(appState.lastSyncWarning)}</span>`;
+      } else {
+        html = '<span class="font-semibold text-slate-800">Belum sinkron</span> - menampilkan data snapshot.';
       }
+      lastEl.innerHTML = html;
+
+      // --- Badge status / hitung mundur ---
+      const base = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ';
+      const intervalMs = appState.syncSettings.autoRefreshMs;
+      const intervalSec = Math.round((intervalMs || 0) / 1000);
 
       if (isSyncing) {
-        if (headerBadge) headerBadge.textContent = 'Syncing...';
-        return;
+        badge.className = base + 'bg-blue-50 text-blue-800 border-blue-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>Menyinkronkan data dari Google Sheets...';
+      } else if (!intervalMs || intervalMs <= 0) {
+        badge.className = base + 'bg-slate-50 text-slate-700 border-slate-200';
+        badge.textContent = 'Sinkron otomatis mati - klik "Sinkronkan Sheet" untuk memperbarui';
+      } else if (appState.syncSettings.isPaused) {
+        badge.className = base + 'bg-slate-50 text-slate-700 border-slate-200';
+        badge.textContent = 'Sinkron otomatis dijeda';
+      } else if (document.hidden) {
+        badge.className = base + 'bg-slate-50 text-slate-700 border-slate-200';
+        badge.textContent = 'Sinkron otomatis menunggu (tab sedang tidak aktif)';
+      } else {
+        badge.className = base + 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Sinkron otomatis tiap ${fmtDuration(intervalSec)} - berikutnya dalam ${fmtDuration(remainingSeconds)}`;
       }
-
-      if (appState.syncSettings.isPaused) {
-        if (headerBadge) headerBadge.textContent = 'Auto: Dijeda';
-        return;
-      }
-
-      if (document.hidden) {
-        if (headerBadge) headerBadge.textContent = 'Auto: Tab Hidden';
-        return;
-      }
-
-      if (headerBadge) headerBadge.textContent = `Auto: ${remainingSeconds}d`;
     }
 
     function setupAutoRefreshScheduler(resetTimer = true) {
@@ -1186,6 +1336,7 @@
       );
 
       let successCount = 0;
+      const failDetails = [];
       const fetchedRows = [];
 
       try {
@@ -1195,10 +1346,13 @@
           if (outcome.ok) {
             successCount++;
             fetchedRows.push(...outcome.rows);
+          } else {
+            failDetails.push(outcome.detail);
           }
         }
 
         if (successCount === 0) {
+          appState.lastSyncError = { ts: Date.now(), reason: failDetails.slice(0, 2).join('; ') || 'tidak ada respons dari server' };
           if (!isSilent) {
             showToast('Sinkronisasi langsung gagal. Data aktif tetap dipertahankan.', 'error');
           }
@@ -1242,10 +1396,12 @@
         }
 
         appState.candidates = uniqueMergedCandidates;
+        appState.lastSyncError = null;
+        appState.lastSyncWarning = failDetails.length ? `${failDetails.length} dari ${plans.length} tab gagal dibaca` : '';
         appState.sourceLabel = isAppsScriptExecUrl(appState.syncSettings.url)
           ? 'Live Apps Script'
           : 'Live Spreadsheet';
-        appState.lastSyncedAt = new Date().toLocaleString('id-ID');
+        stampSync();
         saveStateToStorage();
         updateModeUI();
         refreshAllViews();
@@ -1326,7 +1482,7 @@
       const prevYear = yearSel.value;
       const prevMonth = monthSel.value;
       const years = Array.from(new Set(
-        appState.candidates.map((c) => parseDateParts(c.tanggal)).filter(Boolean).map((d) => d.y)
+        appState.candidates.filter((c) => !getDateIssue(c)).map((c) => parseDateParts(c.tanggal).y)
       )).sort((a, b) => b - a).map(String);
 
       yearSel.innerHTML = '<option value="ALL">Semua Tahun</option>' + years.map((y) => `<option value="${y}">${y}</option>`).join('');
@@ -1402,6 +1558,7 @@
       if (result !== 'ALL') activeFilters++;
       if (year !== 'ALL') activeFilters++;
       if (month !== 'ALL') activeFilters++;
+      if (onlyDateIssues) activeFilters++;
 
       const filterBadge = document.getElementById('activeFilterBadge');
       if (activeFilters > 0) {
@@ -1411,28 +1568,33 @@
         filterBadge.classList.add('hidden');
       }
 
-      const filtered = appState.candidates.filter((item) => {
+      const matches = (item, skipPeriod) => {
         if (branch !== 'ALL' && item.cabang !== branch) return false;
         if (bro !== 'ALL' && item.bro !== bro) return false;
         if (source !== 'ALL' && item.source !== source) return false;
         if (status !== 'ALL' && item.statusProgress !== status) return false;
         if (result !== 'ALL' && item.hasil !== result) return false;
 
-        if (year !== 'ALL' || month !== 'ALL') {
+        if (!skipPeriod && (year !== 'ALL' || month !== 'ALL')) {
           const parts = parseDateParts(item.tanggal);
           if (!parts) return false;
           if (year !== 'ALL' && parts.y !== Number(year)) return false;
           if (month !== 'ALL' && parts.m !== Number(month)) return false;
         }
 
+        if (!skipPeriod && onlyDateIssues && !getDateIssue(item)) return false;
+
         if (search) {
           const haystack = `${item.nama} ${item.noHp} ${item.alamat} ${item.keterangan} ${item.bro} ${item.cabang}`.toLowerCase();
           if (!haystack.includes(search)) return false;
         }
         return true;
-      });
+      };
 
+      const filtered = appState.candidates.filter((item) => matches(item, false));
+      window.__filteredNoPeriod = appState.candidates.filter((item) => matches(item, true));
       window.__filteredData = filtered;
+      renderDateQualityBanner();
       renderKPIs(filtered);
       renderBranchCards(filtered, branch);
       renderCharts(filtered);
@@ -1448,6 +1610,7 @@
       document.getElementById('filterResult').value = 'ALL';
       document.getElementById('filterYear').value = 'ALL';
       document.getElementById('filterMonth').value = 'ALL';
+      onlyDateIssues = false;
       applyFilters();
     }
 
@@ -1456,16 +1619,16 @@
       const processCount = data.filter((d) => isInProcessResult(d.hasil)).length;
       const acceptedCount = data.filter((d) => isAcceptedResult(d.hasil)).length;
       const activeBranches = new Set(data.map((d) => d.cabang).filter(Boolean));
-      const rate = total > 0 ? ((acceptedCount / total) * 100).toFixed(1).replace('.', ',') : '0,0';
+      const rate = fmtPct(total > 0 ? (acceptedCount / total) * 100 : 0);
 
       document.getElementById('kpiTotal').textContent = total.toLocaleString('id-ID');
       document.getElementById('kpiTotalSub').textContent = `Dari ${appState.candidates.length.toLocaleString('id-ID')} kandidat spreadsheet`;
       document.getElementById('kpiProcess').textContent = processCount.toLocaleString('id-ID');
-      document.getElementById('kpiProcessSub').textContent = total > 0 ? `${Math.round((processCount / total) * 100)}% berjalan` : '0 kandidat';
+      document.getElementById('kpiProcessSub').textContent = total > 0 ? `${fmtPct((processCount / total) * 100)} berjalan` : '0 kandidat';
       document.getElementById('kpiAccepted').textContent = acceptedCount.toLocaleString('id-ID');
-      document.getElementById('kpiAcceptedSub').textContent = total > 0 ? `${Math.round((acceptedCount / total) * 100)}% terkonversi` : '0 kandidat';
+      document.getElementById('kpiAcceptedSub').textContent = total > 0 ? `${fmtPct((acceptedCount / total) * 100)} terkonversi` : '0 kandidat';
       document.getElementById('kpiBranches').textContent = `${activeBranches.size} / ${BRANCHES.length}`;
-      document.getElementById('kpiRate').textContent = `${rate}%`;
+      document.getElementById('kpiRate').textContent = rate;
     }
 
     function renderBranchCards(data, selectedBranch) {
@@ -1540,94 +1703,187 @@
     function renderCharts(data) {
       renderBranchBarChart(data);
       renderDistributionDoughnutChart(data);
-      renderTrendChart(data);
+      renderTrendChart(window.__filteredNoPeriod || data);
     }
 
     const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const DAY_MS = 86400000;
 
-    /**
-     * Membangun deret waktu progresif (dipakai grafik dashboard & PDF).
-     * Tanggal di masa depan (mis. salah ketik tahun 2027) dan tanggal tidak valid diabaikan.
-     */
-    function buildTrendSeries(data, granularity, mode) {
+    /* ---------- Helper bulan referensi ---------- */
+    // Bulan yang ditampilkan: bulan ini, kecuali filter Tahun/Bulan dipilih.
+    function getTrendRefMonth() {
+      const now = new Date();
+      const yEl = document.getElementById('filterYear');
+      const mEl = document.getElementById('filterMonth');
+      const fy = yEl ? yEl.value : 'ALL';
+      const fm = mEl ? mEl.value : 'ALL';
+      let y = now.getFullYear();
+      let m = now.getMonth() + 1;
+      if (fy !== 'ALL') y = Number(fy);
+      if (fm !== 'ALL') m = Number(fm);
+      return { y, m, isCurrent: y === now.getFullYear() && m === now.getMonth() + 1 };
+    }
+
+    function monthLabelOf(y, m) { return `${MONTH_NAMES_ID[m - 1]} ${y}`; }
+    function prevMonthOf(y, m) { return m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 }; }
+
+    function collectDated(data) {
       const now = new Date();
       const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
       let noDate = 0, future = 0;
       const items = [];
       (data || []).forEach((c) => {
+        const issue = getDateIssue(c); // kosong / tidak valid / masa depan
+        if (issue) { if (issue.type === 'future') future++; else noDate++; return; }
         const p = parseDateParts(c.tanggal);
-        if (!p) { noDate++; return; }
-        const t = Date.UTC(p.y, p.m - 1, p.d || 1);
-        if (t > todayUTC) { future++; return; }
-        items.push({ t, acc: isAcceptedResult(c.hasil), rej: isRejectedResult(c.hasil) });
+        items.push({ y: p.y, m: p.m, d: p.d || 1, acc: isAcceptedResult(c.hasil), rej: isRejectedResult(c.hasil) });
       });
+      return { items, noDate, future };
+    }
 
-      const empty = { labels: [], fullLabels: [], total: [], process: [], accepted: [], rejected: [], noDate, future, granularity: granularity || 'day', mode };
-      if (!items.length) return empty;
+    /* ---------- Timeline harian dalam 1 bulan ---------- */
+    function buildMonthDaily(data, ref, mode) {
+      const { items, noDate, future } = collectDated(data);
+      const dim = new Date(Date.UTC(ref.y, ref.m, 0)).getUTCDate();
+      const lastDay = ref.isCurrent ? new Date().getDate() : dim;
 
-      const minT = Math.min(...items.map((i) => i.t));
-      const maxT = Math.max(...items.map((i) => i.t));
-      const spanDays = (maxT - minT) / DAY_MS;
-
-      let gran = granularity || (spanDays <= 62 ? 'day' : spanDays <= 270 ? 'week' : 'month');
-      if (gran === 'day' && spanDays > 400) gran = 'week';
-      if (gran === 'week' && spanDays > 2500) gran = 'month';
-
-      const startOf = (t) => {
-        if (gran === 'day') return t;
-        const d = new Date(t);
-        if (gran === 'week') return t - ((d.getUTCDay() + 6) % 7) * DAY_MS;
-        return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
-      };
-      const nextOf = (t) => {
-        if (gran === 'day') return t + DAY_MS;
-        if (gran === 'week') return t + 7 * DAY_MS;
-        const d = new Date(t);
-        return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
-      };
-
-      const starts = [];
-      for (let t = startOf(minT); t <= startOf(maxT); t = nextOf(t)) starts.push(t);
-      const idxOf = new Map(starts.map((t, i) => [t, i]));
-
-      const tot = starts.map(() => 0), acc = starts.map(() => 0), rej = starts.map(() => 0);
+      const tot = Array(dim).fill(0), acc = Array(dim).fill(0), rej = Array(dim).fill(0);
+      let monthCount = 0;
       items.forEach((it) => {
-        const i = idxOf.get(startOf(it.t));
-        tot[i]++;
-        if (it.acc) acc[i]++;
-        else if (it.rej) rej[i]++;
+        if (it.y !== ref.y || it.m !== ref.m || it.d < 1 || it.d > dim) return;
+        monthCount++;
+        tot[it.d - 1]++;
+        if (it.acc) acc[it.d - 1]++;
+        else if (it.rej) rej[it.d - 1]++;
       });
+      const proc = tot.map((v, i) => v - acc[i] - rej[i]);
 
-      const multiYear = new Date(minT).getUTCFullYear() !== new Date(maxT).getUTCFullYear();
-      const fmt = (t) => {
-        const d = new Date(t);
-        if (gran === 'month') return `${MONTH_SHORT_ID[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-        return `${d.getUTCDate()} ${MONTH_SHORT_ID[d.getUTCMonth()]}${multiYear ? ' ' + String(d.getUTCFullYear()).slice(2) : ''}`;
+      const cum = (arr) => { let s = 0; return arr.map((v) => (s += v)); };
+      const pick = (arr) => (mode === 'cumulative' ? cum(arr) : arr);
+      const cut = (arr) => arr.map((v, i) => (i < lastDay ? v : null)); // garis berhenti di hari ini
+
+      return {
+        labels: Array.from({ length: dim }, (_, i) => String(i + 1)),
+        fullLabels: Array.from({ length: dim }, (_, i) => `${i + 1} ${MONTH_NAMES_ID[ref.m - 1]} ${ref.y}`),
+        total: cut(pick(tot)),
+        process: cut(pick(proc)),
+        accepted: cut(pick(acc)),
+        rejected: cut(pick(rej)),
+        noDate, future, monthCount, lastDay, dim,
+        monthLabel: monthLabelOf(ref.y, ref.m)
       };
-      const labels = starts.map(fmt);
-      const fullLabels = starts.map((t) => {
-        if (gran === 'week') return `Minggu ${fmt(t)} - ${fmt(t + 6 * DAY_MS)}`;
-        return fmt(t);
-      });
+    }
 
-      let total = tot, accepted = acc, rejected = rej;
-      let process = tot.map((v, i) => v - acc[i] - rej[i]);
-      if (mode === 'cumulative') {
-        const cum = (arr) => { let s = 0; return arr.map((v) => (s += v)); };
-        total = cum(tot); accepted = cum(acc); rejected = cum(rej); process = cum(process);
+    /* ---------- Growth: bulan ini vs bulan lalu ---------- */
+    function trendPctChange(cur, prev) {
+      if (prev === 0) return cur === 0 ? 0 : null; // null = "Baru" (bulan lalu 0)
+      return ((cur - prev) / prev) * 100;
+    }
+
+    function fmtGrowth(g) {
+      if (g === null) return 'Baru';
+      const txt = Math.abs(g).toFixed(1).replace('.', ',');
+      return g > 0 ? `+${txt}%` : g < 0 ? `-${txt}%` : '0,0%';
+    }
+
+    function fmtRate(r) { return fmtPct(r); }
+
+    function fmtPoints(d) {
+      const txt = Math.abs(d).toFixed(1).replace('.', ',');
+      return d > 0 ? `+${txt} poin` : d < 0 ? `-${txt} poin` : '0,0 poin';
+    }
+
+    function buildMonthCompare(data, ref) {
+      const { items } = collectDated(data);
+      const pv = prevMonthOf(ref.y, ref.m);
+      const agg = (y, m) => {
+        const r = items.filter((i) => i.y === y && i.m === m);
+        const a = r.filter((i) => i.acc).length;
+        const rj = r.filter((i) => i.rej).length;
+        return { label: monthLabelOf(y, m), total: r.length, acc: a, rej: rj, proc: r.length - a - rj, rate: r.length ? (a / r.length) * 100 : null };
+      };
+      return { cur: agg(ref.y, ref.m), prev: agg(pv.y, pv.m), ongoing: ref.isCurrent };
+    }
+
+    function buildGrowthNotes(cmp) {
+      const { cur, prev, ongoing } = cmp;
+      if (cur.total === 0 && prev.total === 0) return [`Belum ada kandidat bertanggal pada ${cur.label} maupun ${prev.label}.`];
+
+      const sentence = (name, c, p) => {
+        const g = trendPctChange(c, p);
+        if (g === null) return `${name}: ${c} kandidat pada ${cur.label}, sedangkan ${prev.label} belum ada.`;
+        if (g === 0) return `${name}: ${c} kandidat pada ${cur.label}, sama dengan ${prev.label}.`;
+        return `${name}: ${c} kandidat pada ${cur.label}, ${g > 0 ? 'naik' : 'turun'} ${fmtGrowth(g).slice(1)} dibanding ${prev.label} (${p} kandidat).`;
+      };
+      const notes = [
+        sentence('Kandidat baru', cur.total, prev.total),
+        sentence('Lolos / Joint CRO', cur.acc, prev.acc)
+      ];
+      if (cur.rate !== null && prev.rate !== null) {
+        const d = cur.rate - prev.rate;
+        const dir = Math.abs(d) < 0.05 ? 'tidak berubah' : `${d > 0 ? 'naik' : 'turun'} ${Math.abs(d).toFixed(1).replace('.', ',')} poin`;
+        notes.push(`Rasio lolos: ${fmtRate(cur.rate)} pada ${cur.label} vs ${fmtRate(prev.rate)} pada ${prev.label} (${dir}).`);
       }
-      return { labels, fullLabels, total, process, accepted, rejected, noDate, future, granularity: gran, mode };
+      if (ongoing) {
+        const now = new Date();
+        notes.push(`Catatan: ${cur.label} masih berjalan (data sampai ${now.getDate()} ${MONTH_SHORT_ID[now.getMonth()]}), jadi angkanya masih bisa bertambah.`);
+      }
+      return notes;
+    }
+
+    function growthBadgeHTML(g, invert) {
+      const good = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      const bad = 'bg-rose-50 text-rose-700 border-rose-200';
+      const base = 'px-2 py-0.5 rounded-md text-xs font-semibold border';
+      if (g === null) return `<span class="${base} bg-indigo-50 text-indigo-700 border-indigo-200">Baru</span>`;
+      if (g > 0) return `<span class="${base} ${invert ? bad : good}">&#9650; ${fmtGrowth(g)}</span>`;
+      if (g < 0) return `<span class="${base} ${invert ? good : bad}">&#9660; ${fmtGrowth(g)}</span>`;
+      return `<span class="${base} bg-slate-100 text-slate-600 border-slate-200">= 0,0%</span>`;
+    }
+
+    function pointsBadgeHTML(d) {
+      const base = 'px-2 py-0.5 rounded-md text-xs font-semibold border';
+      if (d === null) return `<span class="${base} bg-slate-100 text-slate-500 border-slate-200">-</span>`;
+      if (Math.abs(d) < 0.05) return `<span class="${base} bg-slate-100 text-slate-600 border-slate-200">= 0,0 poin</span>`;
+      return d > 0
+        ? `<span class="${base} bg-emerald-50 text-emerald-700 border-emerald-200">&#9650; ${fmtPoints(d)}</span>`
+        : `<span class="${base} bg-rose-50 text-rose-700 border-rose-200">&#9660; ${fmtPoints(d)}</span>`;
+    }
+
+    function renderTrendGrowth(data, ref) {
+      const cardsEl = document.getElementById('trendGrowthCards');
+      const noteEl = document.getElementById('trendGrowthNote');
+      const titleEl = document.getElementById('trendGrowthTitle');
+      if (!cardsEl || !noteEl) return;
+
+      const cmp = buildMonthCompare(data, ref);
+      if (titleEl) titleEl.textContent = `Growth: ${cmp.cur.label} vs ${cmp.prev.label}`;
+
+      const rateDelta = cmp.cur.rate !== null && cmp.prev.rate !== null ? cmp.cur.rate - cmp.prev.rate : null;
+      const cards = [
+        { label: 'Kandidat Baru', value: String(cmp.cur.total), prev: String(cmp.prev.total), color: 'text-indigo-700', badge: growthBadgeHTML(trendPctChange(cmp.cur.total, cmp.prev.total)) },
+        { label: 'Lolos / Joint CRO', value: String(cmp.cur.acc), prev: String(cmp.prev.acc), color: 'text-emerald-700', badge: growthBadgeHTML(trendPctChange(cmp.cur.acc, cmp.prev.acc)) },
+        { label: 'Tidak Lolos / Cancel', value: String(cmp.cur.rej), prev: String(cmp.prev.rej), color: 'text-rose-700', badge: growthBadgeHTML(trendPctChange(cmp.cur.rej, cmp.prev.rej), true) },
+        { label: 'Rasio Lolos', value: fmtRate(cmp.cur.rate), prev: fmtRate(cmp.prev.rate), color: 'text-amber-700', badge: pointsBadgeHTML(rateDelta) }
+      ];
+      cardsEl.innerHTML = cards.map((c) => `
+        <div class="rounded-xl border border-slate-200 p-3.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">${c.label}</p>
+          <p class="mt-1 text-2xl font-extrabold ${c.color}">${c.value}</p>
+          <div class="mt-1.5 flex items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Bulan lalu: ${c.prev}</span>${c.badge}
+          </div>
+        </div>`).join('');
+
+      noteEl.innerHTML = `
+        <p class="text-xs font-bold text-indigo-800 mb-1.5">Catatan Growth</p>
+        <ul class="space-y-1 text-sm text-slate-700 list-disc pl-5">
+          ${buildGrowthNotes(cmp).map((t) => `<li>${escapeHTML(t)}</li>`).join('')}
+        </ul>`;
     }
 
     function setTrendMode(mode) {
       trendMode = mode;
-      renderTrendChart(window.__filteredData || appState.candidates);
-    }
-
-    function setTrendGranularity(g) {
-      trendGranularity = g;
-      renderTrendChart(window.__filteredData || appState.candidates);
+      renderTrendChart(window.__filteredNoPeriod || appState.candidates);
     }
 
     function renderTrendChart(data) {
@@ -1635,44 +1891,43 @@
       if (!canvas) return;
       if (trendChart) trendChart.destroy();
 
-      const series = buildTrendSeries(data, trendGranularity, trendMode);
+      const ref = getTrendRefMonth();
+      const series = buildMonthDaily(data, ref, trendMode);
 
-      // tombol aktif
       const on = 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs cursor-pointer';
       const off = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer';
       document.getElementById('btnTrendCum').className = trendMode === 'cumulative' ? on : off;
       document.getElementById('btnTrendPeriod').className = trendMode === 'period' ? on : off;
-      document.getElementById('btnTrendDay').className = series.granularity === 'day' ? on : off;
-      document.getElementById('btnTrendWeek').className = series.granularity === 'week' ? on : off;
-      document.getElementById('btnTrendMonth').className = series.granularity === 'month' ? on : off;
-      document.getElementById('trendSubtitle').textContent = trendMode === 'cumulative'
-        ? 'Akumulasi kandidat dari waktu ke waktu berdasarkan tanggal di logbook'
-        : 'Jumlah kandidat baru pada setiap periode berdasarkan tanggal di logbook';
+      document.getElementById('trendSubtitle').textContent =
+        `Timeline harian ${series.monthLabel} - ${series.monthCount} kandidat (${trendMode === 'cumulative' ? 'akumulasi sepanjang bulan' : 'kandidat baru per hari'})`;
 
       const note = document.getElementById('trendNote');
       const notes = [];
+      if (series.monthCount === 0) notes.push(`Belum ada kandidat bertanggal pada ${series.monthLabel}`);
       if (series.future > 0) notes.push(`${series.future} kandidat bertanggal di masa depan (kemungkinan salah ketik tahun di spreadsheet)`);
       if (series.noDate > 0) notes.push(`${series.noDate} kandidat tanpa tanggal valid`);
       if (notes.length) {
-        note.textContent = `Tidak ditampilkan di grafik ini: ${notes.join(' dan ')}.`;
+        note.textContent = `Catatan: ${notes.join('; ')}.`;
         note.classList.remove('hidden');
       } else {
         note.classList.add('hidden');
       }
 
-      const manyPoints = series.labels.length > 45;
       const mk = (label, values, color, extra = {}) => ({
         label,
         data: values,
         borderColor: color,
         backgroundColor: color,
         borderWidth: 2.5,
-        tension: 0.3,
-        pointRadius: manyPoints ? 0 : 3,
+        tension: 0.25,
+        pointRadius: 2.5,
         pointHoverRadius: 5,
+        spanGaps: false,
         fill: false,
         ...extra
       });
+
+      renderTrendGrowth(data, ref);
 
       trendChart = new Chart(canvas.getContext('2d'), {
         type: 'line',
@@ -1694,7 +1949,7 @@
             tooltip: { callbacks: { title: (items) => series.fullLabels[items[0]?.dataIndex ?? 0] || '' } }
           },
           scales: {
-            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 }, maxRotation: 45, autoSkip: true, maxTicksLimit: 16 } },
+            x: { grid: { display: false }, title: { display: true, text: `Tanggal (${series.monthLabel})`, font: { family: 'Inter', size: 11 } }, ticks: { font: { family: 'Inter', size: 10 }, autoSkip: true, maxTicksLimit: 16 } },
             y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Inter', size: 11 } }, grid: { color: '#f1f5f9' } }
           }
         }
@@ -1709,10 +1964,31 @@
       const processes = BRANCHES.map((b) => data.filter((d) => d.cabang === b && isInProcessResult(d.hasil)).length);
       const accepteds = BRANCHES.map((b) => data.filter((d) => d.cabang === b && isAcceptedResult(d.hasil)).length);
 
+      const branchValuePlugin = {
+        id: 'branchValues',
+        afterDatasetsDraw(chart) {
+          const c = chart.ctx;
+          c.save();
+          c.font = '600 10px Inter, sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'bottom';
+          c.fillStyle = '#334155';
+          chart.data.datasets.forEach((ds, di) => {
+            if (!chart.isDatasetVisible(di)) return;
+            chart.getDatasetMeta(di).data.forEach((bar, i) => {
+              const v = ds.data[i];
+              if (v) c.fillText(String(v), bar.x, bar.y - 3);
+            });
+          });
+          c.restore();
+        }
+      };
+
       branchChart = new Chart(ctx, {
         type: 'bar',
+        plugins: [branchValuePlugin],
         data: {
-          labels: BRANCHES.map((b) => (b.length > 11 ? `${b.slice(0, 10)}.` : b)),
+          labels: BRANCHES.map((b) => b.split(' ')),
           datasets: [
             {
               label: 'Total Kandidat',
@@ -1740,6 +2016,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: {
@@ -1755,10 +2032,11 @@
           scales: {
             x: {
               grid: { display: false },
-              ticks: { font: { family: 'Inter', size: 10 }, maxRotation: 35 }
+              ticks: { font: { family: 'Inter', size: 10 }, maxRotation: 0, minRotation: 0, autoSkip: false }
             },
             y: {
               beginAtZero: true,
+              grace: '12%',
               ticks: { stepSize: 1, precision: 0, font: { family: 'Inter', size: 11 } },
               grid: { color: '#f1f5f9' }
             }
@@ -1784,7 +2062,12 @@
 
       const labels = Array.from(counts.keys());
       const values = Array.from(counts.values());
-      const palette = ['#4f46e5', '#10b981', '#0ea5e9', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b'];
+      const palette = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#14b8a6', '#a16207', '#64748b'];
+      const isLightColor = (hex) => {
+        const n = parseInt(hex.slice(1), 16);
+        const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+        return lum > 0.62;
+      };
 
       if (values.length === 0) {
         distributionChart = new Chart(ctx, {
@@ -1807,7 +2090,7 @@
       }
 
       const totalCount = values.reduce((a, b) => a + b, 0);
-      const pctText = (v) => (totalCount ? (v / totalCount) * 100 : 0).toFixed(1).replace('.', ',') + '%';
+      const pctText = (v) => fmtPct(totalCount ? (v / totalCount) * 100 : 0);
       const nameOf = (l) => (l === '-' ? 'Belum diisi' : l);
       const bgColors = labels.map((_, idx) => palette[idx % palette.length]);
 
@@ -1817,7 +2100,6 @@
           const c = chart.ctx;
           const meta = chart.getDatasetMeta(0);
           c.save();
-          c.fillStyle = '#ffffff';
           c.font = '600 11px Inter, sans-serif';
           c.textAlign = 'center';
           c.textBaseline = 'middle';
@@ -1826,6 +2108,7 @@
             const v = values[i];
             if (!totalCount || v / totalCount < 0.06) return;
             const pt = arc.getCenterPoint();
+            c.fillStyle = isLightColor(bgColors[i]) ? '#0f172a' : '#ffffff';
             c.fillText(pctText(v), pt.x, pt.y);
           });
           c.restore();
@@ -1893,6 +2176,7 @@
       tbody.innerHTML = data.map((row, idx) => {
         const accepted = isAcceptedResult(row.hasil);
         const rejected = isRejectedResult(row.hasil);
+        const dateIssue = getDateIssue(row);
         const hasilClass = accepted
           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
           : rejected
@@ -1900,9 +2184,9 @@
             : 'bg-blue-50 text-blue-700 border border-blue-200';
 
         return `
-          <tr class="hover:bg-slate-50/90 transition">
+          <tr class="hover:bg-slate-50/90 transition ${dateIssue ? 'bg-amber-50/60' : ''}">
             <td class="py-3 px-3.5 whitespace-nowrap text-slate-500 font-medium">${idx + 1}</td>
-            <td class="py-3 px-3.5 whitespace-nowrap">${escapeHTML(row.tanggal)}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap">${escapeHTML(formatDateDisplay(row.tanggal))}${dateIssue ? ` <span title="${escapeHTML(dateIssue.hint)}" class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">${escapeHTML(dateIssue.label)}</span>` : ''}</td>
             <td class="py-3 px-3.5 whitespace-nowrap">
               <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-800">${escapeHTML(row.cabang)}</span>
             </td>
@@ -2002,7 +2286,7 @@
       }
 
       appState.lastGoodByBranch = buildBranchCacheMap(appState.candidates);
-      appState.lastSyncedAt = new Date().toLocaleString('id-ID');
+      stampSync();
       saveStateToStorage();
       updateModeUI();
       closeCandidateModal();
@@ -2020,7 +2304,7 @@
         appState.candidates = appState.candidates.filter((c) => c.id !== appState.pendingDeleteId);
         appState.pendingDeleteId = null;
         appState.lastGoodByBranch = buildBranchCacheMap(appState.candidates);
-        appState.lastSyncedAt = new Date().toLocaleString('id-ID');
+        stampSync();
         saveStateToStorage();
         updateModeUI();
         closeDeleteModal();
@@ -2161,9 +2445,9 @@
           id: `sheet-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
           tanggal: (tanggal || '').trim() || '-',
           cabang: resolvedBranch,
-          bro: cleanBro || '-',
+          bro: toTitleCase(cleanBro) || '-',
           source: (source || '-').trim(),
-          nama: cleanNama || '-',
+          nama: toTitleCase(cleanNama) || '-',
           usia: parseInt(String(usia || '').replace(/\D+/g, ''), 10) || 0,
           alamat: (alamat || '-').trim(),
           noHp: cleanHp || '-',
@@ -2197,7 +2481,7 @@
         : deduplicateCandidates([...parsed, ...appState.candidates]);
       appState.lastGoodByBranch = buildBranchCacheMap(appState.candidates);
       appState.sourceLabel = 'CSV Spreadsheet';
-      appState.lastSyncedAt = new Date().toLocaleString('id-ID');
+      stampSync();
       saveStateToStorage();
       updateModeUI();
       closeImportModal();
@@ -2319,7 +2603,7 @@
       const processing = total - accepted - rejected;
       const activeBranches = new Set(data.map((d) => d.cabang).filter(Boolean)).size;
       const rate = total > 0 ? (accepted / total) * 100 : 0;
-      const rateLabel = rate.toFixed(1).replace('.', ',') + '%';
+      const rateLabel = fmtPct(rate);
 
       const setFill = (c) => doc.setFillColor(c[0], c[1], c[2]);
       const setText = (c) => doc.setTextColor(c[0], c[1], c[2]);
@@ -2368,7 +2652,7 @@
       doc.setFontSize(10);
       setText(PDF_C.white);
       doc.text(`Dibuat: ${nowLabel}`, 28, 110);
-      doc.text(`Sinkronisasi terakhir: ${appState.lastSyncedAt || '-'}`, 28, 117);
+      doc.text(`Sinkronisasi terakhir: ${getLastSyncedLabel()}`, 28, 117);
       doc.text(`Sumber data: ${appState.sourceLabel}`, 28, 124);
       doc.text(pdfFit(doc, `Filter: ${pdfFilterSummary()}`, 200), 28, 131);
 
@@ -2378,8 +2662,8 @@
 
       const kpis = [
         { label: 'TOTAL KANDIDAT', value: total.toLocaleString('id-ID'), sub: 'Kandidat terdata', color: PDF_C.indigo },
-        { label: 'DALAM PROSES', value: processing.toLocaleString('id-ID'), sub: total ? `${Math.round((processing / total) * 100)}% berjalan` : '-', color: PDF_C.blue },
-        { label: 'LOLOS / JOINT CRO', value: accepted.toLocaleString('id-ID'), sub: total ? `${Math.round((accepted / total) * 100)}% terkonversi` : '-', color: PDF_C.green },
+        { label: 'DALAM PROSES', value: processing.toLocaleString('id-ID'), sub: total ? `${fmtPct((processing / total) * 100)} berjalan` : '-', color: PDF_C.blue },
+        { label: 'LOLOS / JOINT CRO', value: accepted.toLocaleString('id-ID'), sub: total ? `${fmtPct((accepted / total) * 100)} terkonversi` : '-', color: PDF_C.green },
         { label: 'CABANG AKTIF', value: `${activeBranches} / ${BRANCHES.length}`, sub: 'Cabang memiliki data', color: PDF_C.violet },
         { label: 'RASIO LOLOS', value: rateLabel, sub: 'Lolos / total kandidat', color: PDF_C.amber }
       ];
@@ -2431,11 +2715,15 @@
             `Status progress terbanyak: ${topStatus ? topStatus[0] : '-'} (${topStatus ? topStatus[1] : 0} kandidat).`,
             `Rasio lolos keseluruhan ${rateLabel} dari ${total} kandidat.`
           ];
+      const pdfIssues = data.map((d) => getDateIssue(d)).filter(Boolean);
+      if (pdfIssues.length) {
+        insights.push(`Perlu diperiksa: ${pdfIssues.length} data bertanggal bermasalah (kosong / tidak valid / masa depan), tidak ikut tren bulanan.`);
+      }
       insights.forEach((line, i) => {
         setFill(PDF_C.indigo);
-        doc.circle(M + 8, 112 + i * 8.5 - 1.2, 1, 'F');
+        doc.circle(M + 8, 112 + i * 7.4 - 1.2, 1, 'F');
         setText(PDF_C.ink);
-        doc.text(pdfFit(doc, line, W - 2 * M - 24), M + 12, 112 + i * 8.5);
+        doc.text(pdfFit(doc, line, W - 2 * M - 24), M + 12, 112 + i * 7.4);
       });
 
       /* ---------- Slide 3: Kandidat per Cabang ---------- */
@@ -2491,11 +2779,12 @@
         doc.text(String(row.n), (row.n > 0 ? cx : barX) + 3, y + 4.5);
       });
 
-      /* ---------- Slide: Tren Progresif ---------- */
+      /* ---------- Slide: Tren Progresif (timeline 1 bulan) ---------- */
       doc.addPage();
-      const trend = buildTrendSeries(data, trendGranularity, 'cumulative');
-      const granLabel = { day: 'Harian', week: 'Mingguan', month: 'Bulanan' }[trend.granularity] || '';
-      header('Tren Progresif Kandidat', `Kumulatif | ${granLabel}`);
+      const tRef = getTrendRefMonth();
+      const tData = window.__filteredNoPeriod || data;
+      const trend = buildMonthDaily(tData, tRef, 'cumulative');
+      header('Tren Progresif Kandidat', `Timeline harian | ${trend.monthLabel}`);
 
       const tSeries = [
         ['Total Kandidat', trend.total, PDF_C.indigo],
@@ -2516,58 +2805,127 @@
 
       const cx0 = M + 12, cx1 = W - M - 14, cyTop = 42, cyBot = H - 30;
       const nPts = trend.labels.length;
-      if (!nPts) {
+      const rawMax = Math.max(1, ...trend.total.filter((v) => v !== null));
+      const stepChoices = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
+      const yStep = stepChoices.find((st) => rawMax / st <= 6) || 1000;
+      const yMax = Math.ceil(rawMax / yStep) * yStep;
+      const yPos = (v) => cyBot - (v / yMax) * (cyBot - cyTop);
+      const xPos = (i) => cx0 + (i * (cx1 - cx0)) / (nPts - 1);
+
+      doc.setFontSize(8);
+      for (let v = 0; v <= yMax; v += yStep) {
+        setDraw(PDF_C.line);
+        doc.setLineWidth(0.2);
+        doc.line(cx0, yPos(v), cx1, yPos(v));
         setText(PDF_C.muted);
-        doc.setFontSize(11);
-        doc.text('Belum ada data bertanggal untuk ditampilkan.', W / 2, H / 2, { align: 'center' });
-      } else {
-        const rawMax = Math.max(1, ...trend.total);
-        const stepChoices = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
-        const yStep = stepChoices.find((st) => rawMax / st <= 6) || 1000;
-        const yMax = Math.ceil(rawMax / yStep) * yStep;
-        const yPos = (v) => cyBot - (v / yMax) * (cyBot - cyTop);
-        const xPos = (i) => (nPts === 1 ? (cx0 + cx1) / 2 : cx0 + (i * (cx1 - cx0)) / (nPts - 1));
+        doc.setFont('helvetica', 'normal');
+        doc.text(String(v), cx0 - 3, yPos(v) + 1, { align: 'right' });
+      }
+      trend.labels.forEach((lb, i) => {
+        if (i % 2 !== 0 && i !== nPts - 1) return;
+        setText(PDF_C.muted);
+        doc.setFontSize(7.5);
+        doc.text(lb, xPos(i), cyBot + 5, { align: 'center' });
+      });
+      setText(PDF_C.muted);
+      doc.setFontSize(8);
+      doc.text(`Tanggal (${trend.monthLabel})`, (cx0 + cx1) / 2, cyBot + 11, { align: 'center' });
 
-        doc.setFontSize(8);
-        for (let v = 0; v <= yMax; v += yStep) {
-          setDraw(PDF_C.line);
-          doc.setLineWidth(0.2);
-          doc.line(cx0, yPos(v), cx1, yPos(v));
-          setText(PDF_C.muted);
-          doc.setFont('helvetica', 'normal');
-          doc.text(String(v), cx0 - 3, yPos(v) + 1, { align: 'right' });
+      tSeries.forEach(([, vals, col]) => {
+        setDraw(col);
+        setFill(col);
+        doc.setLineWidth(0.8);
+        let lastIdx = -1;
+        for (let i = 0; i < nPts; i++) {
+          if (vals[i] === null) continue;
+          if (i > 0 && vals[i - 1] !== null) doc.line(xPos(i - 1), yPos(vals[i - 1]), xPos(i), yPos(vals[i]));
+          doc.circle(xPos(i), yPos(vals[i]), 0.8, 'F');
+          lastIdx = i;
         }
-        const lblEvery = Math.max(1, Math.ceil(nPts / 12));
-        trend.labels.forEach((lb, i) => {
-          if (i % lblEvery !== 0 && i !== nPts - 1) return;
-          setText(PDF_C.muted);
-          doc.setFontSize(7.5);
-          doc.text(lb, xPos(i), cyBot + 5, { align: 'center' });
-        });
-
-        tSeries.forEach(([, vals, col]) => {
-          setDraw(col);
-          setFill(col);
-          doc.setLineWidth(0.8);
-          for (let i = 1; i < nPts; i++) doc.line(xPos(i - 1), yPos(vals[i - 1]), xPos(i), yPos(vals[i]));
-          if (nPts <= 45) vals.forEach((v, i) => doc.circle(xPos(i), yPos(v), 0.9, 'F'));
+        if (lastIdx >= 0) {
           setText(col);
           doc.setFont('helvetica', 'bold');
           doc.setFontSize(8);
-          doc.text(String(vals[nPts - 1]), xPos(nPts - 1) + 2.5, yPos(vals[nPts - 1]) + 1);
-        });
-        doc.setLineWidth(0.2);
-      }
+          doc.text(String(vals[lastIdx]), xPos(lastIdx) + 2.5, yPos(vals[lastIdx]) + 1);
+        }
+      });
+      doc.setLineWidth(0.2);
 
       const tNotes = [];
-      if (trend.future > 0) tNotes.push(`${trend.future} kandidat bertanggal di masa depan`);
-      if (trend.noDate > 0) tNotes.push(`${trend.noDate} kandidat tanpa tanggal valid`);
+      if (trend.monthCount === 0) tNotes.push(`belum ada kandidat bertanggal pada ${trend.monthLabel}`);
+      if (trend.future > 0) tNotes.push(`${trend.future} kandidat bertanggal di masa depan tidak ditampilkan`);
+      if (trend.noDate > 0) tNotes.push(`${trend.noDate} kandidat tanpa tanggal valid tidak ditampilkan`);
       if (tNotes.length) {
         setText(PDF_C.amber);
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(8);
-        doc.text(`Catatan: ${tNotes.join(' dan ')} tidak ditampilkan pada grafik ini.`, M, H - 14);
+        doc.text(`Catatan: ${tNotes.join('; ')}.`, M, H - 14);
       }
+
+      /* ---------- Slide: Growth Bulan Ini vs Bulan Lalu ---------- */
+      doc.addPage();
+      const cmp = buildMonthCompare(tData, tRef);
+      header('Growth Bulan Ini vs Bulan Lalu', `${cmp.cur.label} vs ${cmp.prev.label}`);
+
+      const rDelta = cmp.cur.rate !== null && cmp.prev.rate !== null ? cmp.cur.rate - cmp.prev.rate : null;
+      const growthTxt = (g) => fmtGrowth(g);
+      const gCards = [
+        { label: 'KANDIDAT BARU', value: String(cmp.cur.total), prev: String(cmp.prev.total), color: PDF_C.indigo, g: trendPctChange(cmp.cur.total, cmp.prev.total), text: null, invert: false },
+        { label: 'LOLOS / JOINT CRO', value: String(cmp.cur.acc), prev: String(cmp.prev.acc), color: PDF_C.green, g: trendPctChange(cmp.cur.acc, cmp.prev.acc), text: null, invert: false },
+        { label: 'TIDAK LOLOS / CANCEL', value: String(cmp.cur.rej), prev: String(cmp.prev.rej), color: PDF_C.red, g: trendPctChange(cmp.cur.rej, cmp.prev.rej), text: null, invert: true },
+        { label: 'RASIO LOLOS', value: fmtRate(cmp.cur.rate), prev: fmtRate(cmp.prev.rate), color: PDF_C.amber, g: rDelta, text: rDelta === null ? '-' : fmtPoints(rDelta), invert: false, isPoints: true }
+      ];
+      const gGap = 6;
+      const gW = (W - 2 * M - gGap * 3) / 4;
+      gCards.forEach((c, i) => {
+        const x = M + i * (gW + gGap);
+        setFill(PDF_C.light);
+        doc.roundedRect(x, 32, gW, 48, 3, 3, 'F');
+        setFill(c.color);
+        doc.roundedRect(x, 32, gW, 2.5, 1, 1, 'F');
+        setText(PDF_C.muted);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.text(c.label, x + 5, 44);
+        setText(c.color);
+        doc.setFontSize(24);
+        doc.text(c.value, x + 5, 60);
+        setText(PDF_C.muted);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text(`Bulan lalu: ${c.prev}`, x + 5, 69);
+
+        let label, col;
+        if (c.isPoints) {
+          label = c.text;
+          col = c.g === null || Math.abs(c.g) < 0.05 ? PDF_C.muted : c.g > 0 ? PDF_C.green : PDF_C.red;
+        } else {
+          label = growthTxt(c.g);
+          col = c.g === null ? PDF_C.indigo : c.g === 0 ? PDF_C.muted : ((c.g > 0) !== c.invert ? PDF_C.green : PDF_C.red);
+        }
+        setText(col);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text(label, x + 5, 76);
+      });
+
+      const gNotes = buildGrowthNotes(cmp);
+      const boxH = 14 + gNotes.length * 8;
+      setFill([238, 242, 255]);
+      setDraw([199, 210, 254]);
+      doc.roundedRect(M, 90, W - 2 * M, boxH, 3, 3, 'FD');
+      setText(PDF_C.indigo);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text('Catatan Growth', M + 6, 99);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      setText(PDF_C.ink);
+      gNotes.forEach((t, i) => {
+        setFill(PDF_C.indigo);
+        doc.circle(M + 8, 107 + i * 8 - 1.1, 1, 'F');
+        doc.text(pdfFit(doc, t, W - 2 * M - 22), M + 12, 107 + i * 8);
+      });
 
       /* ---------- Slide 4: Distribusi ---------- */
       doc.addPage();
@@ -2611,7 +2969,7 @@
           doc.roundedRect(x + 6, y + 1.8, bw, 3.4, 1.2, 1.2, 'F');
           setText(PDF_C.muted);
           doc.setFont('helvetica', 'bold');
-          doc.text(`${n} (${((n / sumAll) * 100).toFixed(1).replace('.', ',')}%)`, x + pw - 6, y + 5, { align: 'right' });
+          doc.text(`${n} (${fmtPct((n / sumAll) * 100)})`, x + pw - 6, y + 5, { align: 'right' });
         });
       });
 
@@ -2623,7 +2981,7 @@
         const a = rows.filter((d) => isAcceptedResult(d.hasil)).length;
         const rj = rows.filter((d) => isRejectedResult(d.hasil)).length;
         const pr = rows.length - a - rj;
-        return [r.b, rows.length, pr, a, rj, rows.length ? ((a / rows.length) * 100).toFixed(1).replace('.', ',') + '%' : '-'];
+        return [r.b, rows.length, pr, a, rj, rows.length ? fmtPct((a / rows.length) * 100) : '-'];
       });
       summaryBody.push(['TOTAL', total, processing, accepted, rejected, rateLabel]);
       doc.autoTable({
@@ -2647,7 +3005,7 @@
       /* ---------- Slide 6+: Daftar Kandidat ---------- */
       doc.addPage();
       const candBody = data.length
-        ? data.map((d, i) => [i + 1, d.tanggal || '-', d.cabang || '-', d.bro || '-', d.source || '-', d.nama || '-', d.usia || '-', d.alamat || '-', d.noHp || '-', d.statusProgress || '-', d.hasil || '-', d.keterangan || ''])
+        ? data.map((d, i) => [i + 1, pdfDateCell(d), d.cabang || '-', d.bro || '-', d.source || '-', d.nama || '-', d.usia || '-', d.alamat || '-', d.noHp || '-', d.statusProgress || '-', d.hasil || '-', d.keterangan || ''])
         : [[{ content: 'Tidak ada data kandidat untuk filter yang dipilih.', colSpan: 12, styles: { halign: 'center' } }]];
       doc.autoTable({
         startY: 30,
@@ -2665,6 +3023,9 @@
         },
         willDrawPage: () => header('Daftar Kandidat', `${total} kandidat`),
         didParseCell: (h) => {
+          if (h.section === 'body' && h.column.index === 1 && typeof h.cell.raw === 'string' && h.cell.raw.includes('\n')) {
+            h.cell.styles.textColor = PDF_C.amber;
+          }
           if (h.section === 'body' && h.column.index === 10 && typeof h.cell.raw === 'string') {
             if (isAcceptedResult(h.cell.raw)) h.cell.styles.textColor = PDF_C.green;
             else if (isRejectedResult(h.cell.raw)) h.cell.styles.textColor = PDF_C.red;

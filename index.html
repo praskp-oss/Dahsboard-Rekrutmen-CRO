@@ -344,6 +344,10 @@
           <p id="trendSubtitle" class="text-xs text-slate-500">Akumulasi kandidat per bulan berdasarkan tanggal di logbook</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5">
+            <label for="trendMonthSelect" class="text-xs font-medium text-slate-600">Bulan</label>
+            <select id="trendMonthSelect" onchange="setTrendMonth(this.value)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:border-indigo-500 outline-none cursor-pointer"></select>
+          </div>
           <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-medium">
             <button id="btnTrendCum" type="button" onclick="setTrendMode('cumulative')" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs cursor-pointer">Kumulatif</button>
             <button id="btnTrendPeriod" type="button" onclick="setTrendMode('period')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Per Hari</button>
@@ -797,6 +801,8 @@
     let distributionChart = null;
     let trendChart = null;
     let onlyDateIssues = false;
+    let trendSelectedMonth = null; // 'YYYY-MM' dari dropdown tren; null = otomatis (bulan ini / filter Tahun-Bulan)
+    let trendLastPeriodSig = '';
     let trendMode = 'cumulative'; // 'cumulative' | 'period'
     let countdownInterval = null;
     let remainingSeconds = Math.floor(DEFAULT_AUTO_REFRESH_MS / 1000);
@@ -1710,8 +1716,12 @@
 
     /* ---------- Helper bulan referensi ---------- */
     // Bulan yang ditampilkan: bulan ini, kecuali filter Tahun/Bulan dipilih.
-    function getTrendRefMonth() {
+    function getTrendRefMonth(data) {
       const now = new Date();
+      if (trendSelectedMonth) {
+        const [sy, sm] = trendSelectedMonth.split('-').map(Number);
+        return { y: sy, m: sm, isCurrent: sy === now.getFullYear() && sm === now.getMonth() + 1 };
+      }
       const yEl = document.getElementById('filterYear');
       const mEl = document.getElementById('filterMonth');
       const fy = yEl ? yEl.value : 'ALL';
@@ -1720,6 +1730,16 @@
       let m = now.getMonth() + 1;
       if (fy !== 'ALL') y = Number(fy);
       if (fm !== 'ALL') m = Number(fm);
+
+      // Mode otomatis: jika bulan ini belum punya kandidat (mis. awal bulan), pakai bulan terakhir yang punya data
+      if (data && fy === 'ALL' && fm === 'ALL') {
+        const items = collectDated(data).items;
+        if (items.length && !items.some((i) => i.y === y && i.m === m)) {
+          const latest = items.reduce((a, b) => (b.y * 12 + b.m > a.y * 12 + a.m ? b : a));
+          y = latest.y;
+          m = latest.m;
+        }
+      }
       return { y, m, isCurrent: y === now.getFullYear() && m === now.getMonth() + 1 };
     }
 
@@ -1881,6 +1901,27 @@
         </ul>`;
     }
 
+    function setTrendMonth(val) {
+      trendSelectedMonth = val && val !== 'auto' ? val : null;
+      renderTrendChart(window.__filteredNoPeriod || appState.candidates);
+    }
+
+    function populateTrendMonthSelect(data, ref) {
+      const sel = document.getElementById('trendMonthSelect');
+      if (!sel) return;
+      const now = new Date();
+      const curKey = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+      const refKey = `${ref.y}-${pad2(ref.m)}`;
+      const keys = new Set(collectDated(data).items.map((i) => `${i.y}-${pad2(i.m)}`));
+      keys.add(curKey);
+      keys.add(refKey);
+      sel.innerHTML = Array.from(keys).sort().reverse().map((k) => {
+        const [y, m] = k.split('-').map(Number);
+        return `<option value="${k}">${monthLabelOf(y, m)}${k === curKey ? ' (bulan ini)' : ''}</option>`;
+      }).join('');
+      sel.value = refKey;
+    }
+
     function setTrendMode(mode) {
       trendMode = mode;
       renderTrendChart(window.__filteredNoPeriod || appState.candidates);
@@ -1891,7 +1932,15 @@
       if (!canvas) return;
       if (trendChart) trendChart.destroy();
 
-      const ref = getTrendRefMonth();
+      // Jika filter Tahun/Bulan global diubah, pilihan dropdown tren kembali mengikuti filter tersebut
+      const periodSig = `${document.getElementById('filterYear').value}|${document.getElementById('filterMonth').value}`;
+      if (periodSig !== trendLastPeriodSig) {
+        trendLastPeriodSig = periodSig;
+        trendSelectedMonth = null;
+      }
+
+      const ref = getTrendRefMonth(data);
+      populateTrendMonthSelect(data, ref);
       const series = buildMonthDaily(data, ref, trendMode);
 
       const on = 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-2xs cursor-pointer';
@@ -2781,8 +2830,8 @@
 
       /* ---------- Slide: Tren Progresif (timeline 1 bulan) ---------- */
       doc.addPage();
-      const tRef = getTrendRefMonth();
       const tData = window.__filteredNoPeriod || data;
+      const tRef = getTrendRefMonth(tData);
       const trend = buildMonthDaily(tData, tRef, 'cumulative');
       header('Tren Progresif Kandidat', `Timeline harian | ${trend.monthLabel}`);
 

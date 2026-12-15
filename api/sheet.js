@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
     if (url.protocol !== 'https:' || url.hostname !== 'docs.google.com' || !m) {
       return res.status(400).send('Hanya endpoint export/gviz Google Sheets yang diizinkan');
     }
-    if (!ALLOWED.includes(m[1])) return res.status(403).send('Spreadsheet ID tidak diizinkan');
+    if (!ALLOWED.includes(m[1])) return res.status(403).send(`Spreadsheet ID tidak diizinkan: ${m[1]}`);
 
     const upstream = await fetch(url.toString(), { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (CRO-Dashboard)' } });
     const body = await upstream.text();

@@ -418,7 +418,7 @@
   <footer class="bg-white border-t border-slate-200 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
       <span>Dashboard Monitoring Perekrutan CRO • 10 Cabang (LOGBOOK CRO)</span>
-      <span>Sumber data eksklusif spreadsheet ID: 1YnO5vOajubqc_kvTk-B9mOij_QnQJmYxccuYwe7AYo0</span>
+      <span>Sumber data eksklusif spreadsheet ID: 1u0pUMVyJa43ZoUCYSGi6Skyx1ew3qhqsyTV7H_1EF5k</span>
     </div>
   </footer>
 
@@ -664,7 +664,7 @@
       BJM: 'BANJARMASIN'
     };
 
-    const DEFAULT_SPREADSHEET_ID = '1u0pUMVyJa43ZoUCYSGi6Skyx1ew3qhqsyTV7H_1EF5';
+    const DEFAULT_SPREADSHEET_ID = '1u0pUMVyJa43ZoUCYSGi6Skyx1ew3qhqsyTV7H_1EF5k';
     const DEFAULT_SPREADSHEET_URL = `https://docs.google.com/spreadsheets/d/${DEFAULT_SPREADSHEET_ID}/edit?usp=sharing`;
     const STORAGE_KEY = 'logbook_cro_spreadsheet_state_v7';
     const DEFAULT_AUTO_REFRESH_MS = 60000; // 60 dtk (hemat kuota Vercel)
@@ -868,6 +868,10 @@
         if (parsed.distributionType) appState.distributionType = parsed.distributionType;
         if (parsed.syncSettings && typeof parsed.syncSettings === 'object') {
           appState.syncSettings = { ...appState.syncSettings, ...parsed.syncSettings };
+          // Migrasi: ID lama yang terpotong (tanpa huruf 'k') tersimpan di browser -> ganti ke URL default
+          if (/\/d\/1u0pUMVyJa43ZoUCYSGi6Skyx1ew3qhqsyTV7H_1EF5(?![\w-])/.test(appState.syncSettings.url || '')) {
+            appState.syncSettings.url = DEFAULT_SPREADSHEET_URL;
+          }
         }
       } catch (err) {
         console.warn('Gagal memuat state dari localStorage:', err);
@@ -1278,6 +1282,7 @@
       let lastReason = '';
 
       for (const baseUrl of plan.urls) {
+        let proxyNote = '';
         try {
           let response;
           if (baseUrl.startsWith('https://docs.google.com/spreadsheets/') && USE_SERVER_PROXY) {
@@ -1286,7 +1291,8 @@
               response = await fetch(`${PROXY_ENDPOINT}?u=${encodeURIComponent(baseUrl)}&_t=${Date.now()}`, { cache: 'no-store' });
               if (!response.ok) throw new Error(`Proxy HTTP ${response.status}`);
             } catch (proxyErr) {
-              lastReason = proxyErr.message || 'Proxy gagal';
+              proxyNote = 'proxy: ' + (proxyErr.message || 'gagal');
+              lastReason = proxyNote;
               response = null;
             }
           }
@@ -1322,7 +1328,7 @@
           const csvRows = parseSpreadsheetCandidates(trimmed, branchMode, plan.expectedBranch || 'BALIKPAPAN');
           return { ok: true, rows: csvRows, detail: `${plan.targetLabel} (${csvRows.length} baris CSV)` };
         } catch (err) {
-          lastReason = err && err.message ? err.message : 'Fetch/CORS error';
+          lastReason = (proxyNote ? proxyNote + '; langsung: ' : '') + (err && err.message ? err.message : 'Fetch/CORS error');
         }
       }
 
@@ -1358,7 +1364,7 @@
         }
 
         if (successCount === 0) {
-          appState.lastSyncError = { ts: Date.now(), reason: failDetails.slice(0, 2).join('; ') || 'tidak ada respons dari server' };
+          appState.lastSyncError = { ts: Date.now(), reason: failDetails.slice(0, 2).join('; ') + (failDetails.length > 2 ? ` (+${failDetails.length - 2} tab lain)` : '') || 'tidak ada respons dari server' };
           if (!isSilent) {
             showToast('Sinkronisasi langsung gagal. Data aktif tetap dipertahankan.', 'error');
           }

@@ -868,10 +868,13 @@
         if (parsed.distributionType) appState.distributionType = parsed.distributionType;
         if (parsed.syncSettings && typeof parsed.syncSettings === 'object') {
           appState.syncSettings = { ...appState.syncSettings, ...parsed.syncSettings };
-          // Migrasi: ID lama yang terpotong (tanpa huruf 'k') tersimpan di browser -> ganti ke URL default
-          if (/\/d\/1u0pUMVyJa43ZoUCYSGi6Skyx1ew3qhqsyTV7H_1EF5(?![\w-])/.test(appState.syncSettings.url || '')) {
-            appState.syncSettings.url = DEFAULT_SPREADSHEET_URL;
-          }
+          // Pengaturan sumber data tidak bisa diubah lewat UI: selalu pakai default terbaru
+          // (mencegah URL/ID spreadsheet lama yang tersimpan di browser ikut terpakai)
+          const _d = {
+            url: DEFAULT_SPREADSHEET_URL, gid: '', endpointMode: 'auto',
+            tabs: 'BALIKPAPAN, SAMARINDA, TARAKAN, BONTANG, PONTIANAK, SAMPIT, PALANGKARAYA, PANGKALAN BUN, BATULICIN, BANJARMASIN'
+          };
+          Object.assign(appState.syncSettings, _d);
         }
       } catch (err) {
         console.warn('Gagal memuat state dari localStorage:', err);

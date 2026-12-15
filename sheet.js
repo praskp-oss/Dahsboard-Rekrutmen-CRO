@@ -18,6 +18,7 @@ module.exports = async (req, res) => {
 
     const upstream = await fetch(url.toString(), { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (CRO-Dashboard)' } });
     const body = await upstream.text();
+    if (!upstream.ok) return res.status(502).send(`Google HTTP ${upstream.status} (cek: sheet dibagikan "Anyone with the link" dan nama tab benar)`);
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=60');

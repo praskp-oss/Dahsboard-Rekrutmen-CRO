@@ -1289,7 +1289,11 @@
             // Lewat Vercel Function (/api/sheet) -> tidak kena CORS
             try {
               response = await fetch(`${PROXY_ENDPOINT}?u=${encodeURIComponent(baseUrl)}&_t=${Date.now()}`, { cache: 'no-store' });
-              if (!response.ok) throw new Error(`Proxy HTTP ${response.status}`);
+              if (!response.ok) {
+                let snip = '';
+                try { snip = (await response.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70); } catch (e) {}
+                throw new Error(`Proxy HTTP ${response.status}${snip ? ' - ' + snip : ''}`);
+              }
             } catch (proxyErr) {
               proxyNote = 'proxy: ' + (proxyErr.message || 'gagal');
               lastReason = proxyNote;
